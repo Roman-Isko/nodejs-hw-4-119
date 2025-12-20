@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import createHttpError from 'http-errors';
 import { User } from '../models/user.js';
@@ -54,7 +55,19 @@ export const refreshUserSession = async (req, res, next) => {
   try {
     const { sessionId, refreshToken } = req.cookies;
 
-    const session = await Session.findOne({ _id: sessionId, refreshToken });
+    if (!sessionId || !refreshToken) {
+      throw createHttpError(401, 'Missing session cookies');
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+      throw createHttpError(401, 'Invalid session id');
+    }
+
+    const session = await Session.findOne({
+      _id: sessionId,
+      refreshToken,
+    });
+
     if (!session) {
       throw createHttpError(401, 'Session not found');
     }

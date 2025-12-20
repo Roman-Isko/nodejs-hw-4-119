@@ -21,18 +21,12 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-/**
- * 🔒 remove password from responses
- */
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
   return obj;
 };
 
-/**
- * 🧠 default username = email
- */
 userSchema.pre('save', function () {
   if (!this.username) {
     this.username = this.email;

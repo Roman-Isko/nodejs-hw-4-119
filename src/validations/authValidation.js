@@ -1,8 +1,5 @@
 import { Joi, Segments } from 'celebrate';
 
-/**
- * ✅ POST /auth/register
- */
 export const registerUserSchema = {
   [Segments.BODY]: Joi.object({
     email: Joi.string().email().required(),
@@ -10,9 +7,6 @@ export const registerUserSchema = {
   }),
 };
 
-/**
- * ✅ POST /auth/login
- */
 export const loginUserSchema = {
   [Segments.BODY]: Joi.object({
     email: Joi.string().email().required(),

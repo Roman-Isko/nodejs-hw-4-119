@@ -10,7 +10,9 @@ export const getAllNotes = async (req, res, next) => {
 
     const skip = (page - 1) * perPage;
 
-    const filter = {};
+    const filter = {
+      userId: req.userId,
+    };
 
     if (tag) {
       filter.tag = tag;
@@ -43,7 +45,10 @@ export const getAllNotes = async (req, res, next) => {
 
 export const getNoteById = async (req, res, next) => {
   try {
-    const note = await Note.findById(req.params.noteId);
+    const note = await Note.findOne({
+      _id: req.params.noteId,
+      userId: req.userId,
+    });
 
     if (!note) {
       throw createHttpError(404, 'Note not found');
@@ -57,7 +62,10 @@ export const getNoteById = async (req, res, next) => {
 
 export const createNote = async (req, res, next) => {
   try {
-    const note = await Note.create(req.body);
+    const note = await Note.create({
+      ...req.body,
+      userId: req.userId,
+    });
     res.status(201).json(note);
   } catch (error) {
     next(error);

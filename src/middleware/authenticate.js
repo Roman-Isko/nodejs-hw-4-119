@@ -1,30 +1,34 @@
 import createHttpError from 'http-errors';
+import mongoose from 'mongoose';
 import { Session } from '../models/session.js';
-import { User } from '../models/user.js';
 
 export const authenticate = async (req, res, next) => {
   try {
-    const { accessToken } = req.cookies;
+    const { sessionId, accessToken } = req.cookies;
 
-    if (!accessToken) {
-      throw createHttpError(401, 'Missing access token');
+    if (!sessionId || !accessToken) {
+      throw createHttpError(401, 'Not authenticated');
     }
 
-    const session = await Session.findOne({ accessToken });
+    if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+      throw createHttpError(401, 'Invalid session');
+    }
+
+    const session = await Session.findOne({
+      _id: sessionId,
+      accessToken,
+    });
+
     if (!session) {
-      throw createHttpError(401, 'Session not found');
+      throw createHttpError(401, 'Session expired');
     }
 
     if (session.accessTokenValidUntil < new Date()) {
       throw createHttpError(401, 'Access token expired');
     }
 
-    const user = await User.findById(session.userId);
-    if (!user) {
-      throw createHttpError(401);
-    }
-
-    req.user = user;
+    req.userId = session.userId;
+    console.log('Authenticated userId:', req.userId);
     next();
   } catch (err) {
     next(err);
